@@ -1,12 +1,13 @@
 <div align="center">
 
 <a href="https://zernio.com/?ref=github-org-readme">
-  <img src="https://raw.githubusercontent.com/zernio-dev/.github/main/profile/banner.webp" alt="Zernio: social media and messaging API for developers" width="100%">
+  <img src="https://raw.githubusercontent.com/zernio-dev/.github/main/profile/banner.webp" alt="Zernio: marketing infrastructure for agents" width="100%">
 </a>
 
-### Ship social features, not sixteen OAuth integrations.
+### Marketing infrastructure for agents.
 
-One REST API for publishing, inbox, analytics and paid ads across **16 social platforms** and **7 ad networks**.<br>
+Posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.<br>
+**18 platforms** and **12 ad networks** behind one key.<br>
 The API is closed. Everything we build on top of it is open, and it is all here.
 
 [Docs](https://docs.zernio.com/?ref=github-org-readme) •
@@ -87,7 +88,7 @@ Same request, same auth, same error contract for every one of them. You change o
 | [Discord](https://docs.zernio.com/platforms/discord?ref=github-org-readme) | `discord` |
 | [Slack](https://docs.zernio.com/platforms/slack?ref=github-org-readme) | `slack` |
 
-**Ad networks:** `metaads`, `googleads`, `tiktokads`, `linkedinads`, `pinterestads`, `xads`, [`openaiads`](https://docs.zernio.com/platforms/openai-ads?ref=github-org-readme).
+**Ad networks (12):** `metaads`, `googleads`, `tiktokads`, `linkedinads`, `pinterestads`, `xads`, [`openaiads`](https://docs.zernio.com/platforms/openai-ads?ref=github-org-readme), `redditads`, `microsoftads`, `amazonads`, `tradedeskdsp`, `snapchatads`.
 
 > [!NOTE]
 > Platform list and enum values come from the `/v1/connect/{platform}` enum in the [published OpenAPI spec](https://zernio.com/openapi.yaml), which is the contract that decides what you can actually connect. Some SDK READMEs lag a platform behind; the enum is the contract.
@@ -105,7 +106,7 @@ One key, one base URL, 369 paths in the published spec. A sample of the surface:
 | **Queue** | `/v1/queue/slots` · `/v1/queue/next-slot` · `/v1/queue/preview` | Slot-based scheduling without picking timestamps by hand |
 | **Inbox** | `/v1/inbox/conversations` · `/v1/inbox/comments` · `/v1/inbox/mentions` · `/v1/inbox/reviews` | DMs, comments, mentions and reviews from every network in one shape |
 | **Analytics** | `/v1/analytics` · `/v1/analytics/best-time` · `/v1/analytics/content-decay` · `/v1/analytics/daily-metrics` | Post and account insights, demographics, best time to post |
-| **Ads** | `/v1/ads/campaigns` · `/v1/ads/creatives` · `/v1/ads/audiences` · `/v1/ads/insights` · `/v1/ads/lead-forms` | Campaigns, creatives, targeting, conversions and lead gen across 7 ad networks |
+| **Ads** | `/v1/ads/campaigns` · `/v1/ads/creatives` · `/v1/ads/audiences` · `/v1/ads/insights` · `/v1/ads/lead-forms` | Campaigns, creatives, targeting, conversions and lead gen across 12 ad networks |
 | **WhatsApp** | `/v1/whatsapp/templates` · `/v1/whatsapp/flows` · `/v1/whatsapp/phone-numbers` · `/v1/whatsapp/calls` | Templates, Flows, number provisioning with KYC, calling, sandbox |
 | **CRM** | `/v1/contacts` · `/v1/broadcasts` · `/v1/sequences` · `/v1/comment-automations` | Contacts, custom fields, broadcasts, drip sequences, auto-replies |
 | **Plumbing** | `/v1/connect/{platform}` · `/v1/webhooks/settings` · `/v1/api-keys` · `/v1/usage` | Hosted OAuth, webhooks with delivery logs, keys, usage metering |
@@ -220,5 +221,6 @@ Bugs and feature requests go in the issue tracker of the relevant repo above.
 
 </div>
 
-<!-- Platform counts here follow POSTING_PLATFORM_COUNT (16) and the /v1/connect/{platform} enum,
-     which is the contract that decides what can actually be connected. Update both together. -->
+<!-- Counts in the header follow libs/platform-config.ts in the main repo: SOCIAL_AND_COMMUNICATION_PLATFORM_COUNT (18)
+     and AD_PLATFORM_COUNT (12, OPEN_ADS_PLATFORM_IDS). The platform table follows the /v1/connect/{platform}
+     enum, which is the contract that decides what can actually be connected. -->
