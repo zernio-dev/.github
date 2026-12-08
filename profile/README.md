@@ -7,7 +7,7 @@
 ### Marketing infrastructure for agents.
 
 Posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.<br>
-**18 platforms** and **12 ad networks** behind one key.<br>
+**11 social platforms**, **7 messaging channels** and **12 ad networks** behind one key.<br>
 The API is closed. Everything we build on top of it is open, and it is all here.
 
 [Docs](https://docs.zernio.com/?ref=github-org-readme) •
@@ -221,6 +221,6 @@ Bugs and feature requests go in the issue tracker of the relevant repo above.
 
 </div>
 
-<!-- Counts in the header follow libs/platform-config.ts in the main repo: SOCIAL_AND_COMMUNICATION_PLATFORM_COUNT (18)
+<!-- Counts in the header follow libs/platform-config.ts in the main repo: SOCIAL_PLATFORM_COUNT (11), the 7 COMMUNICATION_PLATFORM_IDS
      and AD_PLATFORM_COUNT (12, OPEN_ADS_PLATFORM_IDS). The platform table follows the /v1/connect/{platform}
      enum, which is the contract that decides what can actually be connected. -->
