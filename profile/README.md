@@ -167,10 +167,11 @@ post = client.posts.create(
 
 ## Apps built on the API
 
-Real products, MIT licensed, deployable today. The fastest way to see what the API can carry.
+Real products, open source, deployable today. The fastest way to see what the API can carry.
 
 | Project | Stars | What it is |
 |---|---|---|
+| **[madison](https://github.com/zernio-dev/madison)** | [![stars](https://img.shields.io/github/stars/zernio-dev/madison?style=flat&label=stars&color=EB3514)](https://github.com/zernio-dev/madison) | Open source AI agent for your Google and Meta ads. It watches the accounts, answers questions and prepares changes for you to approve. Use it in the cloud or self-host it. Live at [madison.sh](https://www.madison.sh) |
 | **[zernflow](https://github.com/zernio-dev/zernflow)** | [![stars](https://img.shields.io/github/stars/zernio-dev/zernflow?style=flat&label=stars&color=EB3514)](https://github.com/zernio-dev/zernflow) | Open source ManyChat alternative. Visual flow builder, live chat inbox, contact CRM, broadcasts, sequences, A/B split. Live at [zernflow.com](https://zernflow.com) |
 | **[latewiz](https://github.com/zernio-dev/latewiz)** | [![stars](https://img.shields.io/github/stars/zernio-dev/latewiz?style=flat&label=stars&color=EB3514)](https://github.com/zernio-dev/latewiz) | A complete scheduler UI: calendar, queue and composer. One-click deploy to Vercel or Railway. Live at [latewiz.com](https://latewiz.com) |
 | **[unified-inbox](https://github.com/zernio-dev/unified-inbox)** | [![stars](https://img.shields.io/github/stars/zernio-dev/unified-inbox?style=flat&label=stars&color=EB3514)](https://github.com/zernio-dev/unified-inbox) | One inbox for WhatsApp, Instagram, Messenger, Telegram, X, Reddit and Bluesky. Stateless, no database, the key never reaches the browser |
