@@ -29,7 +29,7 @@ npm install @zernio/node
 ```
 
 ```typescript
-import Zernio from '@zernio/node';
+import { Zernio } from '@zernio/node';
 
 const zernio = new Zernio(); // reads ZERNIO_API_KEY
 
