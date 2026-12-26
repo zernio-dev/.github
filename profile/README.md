@@ -11,12 +11,18 @@ Posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversi
 The API is closed. Everything we build on top of it is open, and it is all here.
 
 [Docs](https://docs.zernio.com/?ref=github-org-readme) •
-[OpenAPI spec](https://zernio.com/openapi-v2.json) •
+[OpenAPI v2](https://zernio.com/openapi-v2.json) •
 [MCP server](https://docs.zernio.com/mcp?ref=github-org-readme) •
 [Get an API key](https://zernio.com/signup?ref=github-org-readme) •
 [Status](https://status.zernio.com)
 
 </div>
+
+## List connected accounts with API v2
+
+[Set your API key](#start) first. Install the package below, save the Node.js example as `accounts.mjs`, and run `node accounts.mjs`. If you haven't connected any accounts yet, the list will be empty.
+
+Using API v1? See the [v1 examples and endpoint table](https://github.com/zernio-dev/.github/blob/ff646c863395c005053e755359f101d479df831f/profile/README.md) and [v1 spec](https://zernio.com/openapi.yaml).
 
 ```bash
 npm install @zernio/node
@@ -36,12 +42,20 @@ for (const account of page.data) console.log(account.platform, account.id);
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-EB3514)](https://zernio.com/openapi-v2.json)
 [![Docs](https://img.shields.io/badge/docs-zernio.com-555)](https://docs.zernio.com/?ref=github-org-readme)
 
-For raw HTTP, use `https://api.zernio.com/v2`. Choose a connected X account from `data` and set `ACCOUNT_ID` to its `id`. Set `IDEMPOTENCY_KEY` to a fresh UUID for each draft and reuse it on retries.
+## Save a draft with curl
+
+First, list your connected accounts.
 
 ```bash
 curl https://api.zernio.com/v2/accounts \
   -H "Authorization: Bearer $ZERNIO_API_KEY"
+```
 
+In `data`, find an X account with `platform` set to `twitter` and `status` set to `connected`. Set `ACCOUNT_ID` to its `id`. Set `IDEMPOTENCY_KEY` to a fresh UUID for each draft and reuse it on retries.
+
+This command saves a draft without publishing it.
+
+```bash
 curl https://api.zernio.com/v2/posts \
   -H "Authorization: Bearer $ZERNIO_API_KEY" \
   -H "Idempotency-Key: $IDEMPOTENCY_KEY" \
@@ -51,7 +65,7 @@ curl https://api.zernio.com/v2/posts \
 
 ## Platforms
 
-Same request, same auth, same error contract for every one of them. You change one `platform` value, not one integration.
+Use these `platform` values in the `platforms` array when creating a post. Each destination needs its own `accountId`.
 
 | Platform | `platform` value |
 |---|---|
@@ -72,11 +86,15 @@ Same request, same auth, same error contract for every one of them. You change o
 | [Discord](https://docs.zernio.com/platforms/discord?ref=github-org-readme) | `discord` |
 | [Slack](https://docs.zernio.com/platforms/slack?ref=github-org-readme) | `slack` |
 
-**Ad networks (12):** `metaads`, `googleads`, `tiktokads`, `linkedinads`, `pinterestads`, `xads`, [`openaiads`](https://docs.zernio.com/platforms/openai-ads?ref=github-org-readme), `redditads`, `microsoftads`, `amazonads`, `tradedeskdsp`, `snapchatads`.
+### Ad networks (12)
+
+To connect an ad account, use one of these `platform` values in the body of `POST /connections`.
+
+`metaads`, `googleads`, `tiktokads`, `linkedinads`, `pinterestads`, `xads`, [`openaiads`](https://docs.zernio.com/platforms/openai-ads?ref=github-org-readme), `redditads`, `microsoftads`, `amazonads`, `tradedeskdsp`, `snapchatads`.
 
 ## What you can call
 
-These paths are relative to `https://api.zernio.com/v2`. Check the [v2 spec](https://zernio.com/openapi-v2.json) for the fields each platform requires.
+These paths are relative to `https://api.zernio.com/v2`. Send your API key as a bearer token. Check the [v2 spec](https://zernio.com/openapi-v2.json) for required fields and headers, including `Idempotency-Key` for posts, media uploads and messages.
 
 | Area | Example operations |
 |---|---|
@@ -86,7 +104,7 @@ These paths are relative to `https://api.zernio.com/v2`. Check the [v2 spec](htt
 | Analytics | `GET /metrics/posts` · `GET /metrics/accounts` |
 | Ads | `GET /ad-accounts` · `GET /ad-accounts/{adAccountId}/campaigns` |
 | WhatsApp | `GET /channels/whatsapp/{accountId}/templates` |
-| CRM | `GET /contacts` · `GET /automations` |
+| CRM | `GET /contacts` · `GET /automations?kind=sequence` |
 | Integration | `POST /connections` · `GET /webhooks` · `GET /usage` |
 
 > [!TIP]
@@ -115,6 +133,8 @@ For API v2, use the v2 clients in Node.js, Python, Go, Ruby, PHP or Java. The pu
 <summary><strong>Python quickstart</strong></summary>
 
 <br>
+
+Install the SDK with `pip install zernio-sdk` and [set your API key](#start).
 
 ```python
 from zernio import Zernio
@@ -193,6 +213,3 @@ Bugs and feature requests go in the issue tracker of the relevant repo above.
 [<kbd> <br> Read the docs ➜ <br> </kbd>](https://docs.zernio.com/?ref=github-org-readme)
 
 </div>
-
-<!-- Counts in the header follow libs/platform-config.ts in the main repo: SOCIAL_PLATFORM_COUNT (11), the 7 COMMUNICATION_PLATFORM_IDS
-     and AD_PLATFORM_COUNT (12, OPEN_ADS_PLATFORM_IDS). Check the v2 createPost destination schemas for the platform table. -->
