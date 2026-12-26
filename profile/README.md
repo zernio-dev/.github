@@ -11,63 +11,61 @@ Posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversi
 The API is closed. Everything we build on top of it is open, and it is all here.
 
 [Docs](https://docs.zernio.com/?ref=github-org-readme) •
-[OpenAPI spec](https://zernio.com/openapi.yaml) •
+[OpenAPI v2](https://zernio.com/openapi-v2.json) •
 [MCP server](https://docs.zernio.com/mcp?ref=github-org-readme) •
 [Get an API key](https://zernio.com/signup?ref=github-org-readme) •
 [Status](https://status.zernio.com)
 
 </div>
 
+## List connected accounts with API v2
+
+[Set your API key](#start) first. Install the package below, save the Node.js example as `accounts.mjs`, and run `node accounts.mjs`. If you haven't connected any accounts yet, the list will be empty.
+
+Using API v1? See the [v1 examples and endpoint table](https://github.com/zernio-dev/.github/blob/ff646c863395c005053e755359f101d479df831f/profile/README.md) and [v1 spec](https://zernio.com/openapi.yaml).
+
 ```bash
 npm install @zernio/node
 ```
 
 ```typescript
-import Zernio from '@zernio/node';
+import { Zernio } from '@zernio/node';
 
 const zernio = new Zernio(); // reads ZERNIO_API_KEY
 
-const { data: post } = await zernio.posts.createPost({
-  body: {
-    content: 'Hello world from Zernio!',
-    platforms: [
-      { platform: 'twitter', accountId: 'acc_xxx' },
-      { platform: 'linkedin', accountId: 'acc_yyy' },
-      { platform: 'instagram', accountId: 'acc_zzz' },
-    ],
-    publishNow: true,
-  },
-});
+const page = await zernio.v2.accounts.listAccounts({ query: { limit: 20 } });
+for (const account of page.data) console.log(account.platform, account.id);
 ```
 
 [![@zernio/node](https://img.shields.io/npm/v/%40zernio%2Fnode?label=%40zernio%2Fnode&color=EB3514)](https://www.npmjs.com/package/@zernio/node)
 [![zernio-sdk](https://img.shields.io/pypi/v/zernio-sdk?label=zernio-sdk&color=EB3514)](https://pypi.org/project/zernio-sdk/)
-[![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-EB3514)](https://zernio.com/openapi.yaml)
+[![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-EB3514)](https://zernio.com/openapi-v2.json)
 [![Docs](https://img.shields.io/badge/docs-zernio.com-555)](https://docs.zernio.com/?ref=github-org-readme)
 
-No SDK, no problem. Base URL `https://zernio.com/api/v1`, bearer token, that is the whole contract:
+## Save a draft with curl
+
+First, list your connected accounts.
 
 ```bash
-# 1. Which accounts can this key post to?
-curl https://zernio.com/api/v1/accounts \
+curl https://api.zernio.com/v2/accounts \
   -H "Authorization: Bearer $ZERNIO_API_KEY"
+```
 
-# 2. Schedule a post to one of them.
-#    scheduledFor is any future ISO 8601 UTC timestamp; omit it and pass
-#    "publishNow": true to send immediately.
-curl -X POST https://zernio.com/api/v1/posts \
+In `data`, find an X account with `platform` set to `twitter` and `status` set to `connected`. Set `ACCOUNT_ID` to its `id`. Set `IDEMPOTENCY_KEY` to a fresh UUID for each draft and reuse it on retries.
+
+This command saves a draft without publishing it.
+
+```bash
+curl https://api.zernio.com/v2/posts \
   -H "Authorization: Bearer $ZERNIO_API_KEY" \
+  -H "Idempotency-Key: $IDEMPOTENCY_KEY" \
   -H "Content-Type: application/json" \
-  -d '{
-    "content": "Hello from Zernio",
-    "platforms": [{ "platform": "twitter", "accountId": "ACCOUNT_ID" }],
-    "scheduledFor": "2027-01-15T15:00:00.000Z"
-  }'
+  -d "{\"content\":\"Hello from Zernio\",\"platforms\":[{\"platform\":\"twitter\",\"accountId\":\"$ACCOUNT_ID\"}],\"isDraft\":true}"
 ```
 
 ## Platforms
 
-Same request, same auth, same error contract for every one of them. You change one `platform` value, not one integration.
+Use these `platform` values in the `platforms` array when creating a post. Each destination needs its own `accountId`.
 
 | Platform | `platform` value |
 |---|---|
@@ -88,33 +86,33 @@ Same request, same auth, same error contract for every one of them. You change o
 | [Discord](https://docs.zernio.com/platforms/discord?ref=github-org-readme) | `discord` |
 | [Slack](https://docs.zernio.com/platforms/slack?ref=github-org-readme) | `slack` |
 
-**Ad networks (12):** `metaads`, `googleads`, `tiktokads`, `linkedinads`, `pinterestads`, `xads`, [`openaiads`](https://docs.zernio.com/platforms/openai-ads?ref=github-org-readme), `redditads`, `microsoftads`, `amazonads`, `tradedeskdsp`, `snapchatads`.
+### Ad networks (12)
 
-> [!NOTE]
-> Platform list and enum values come from the `/v1/connect/{platform}` enum in the [published OpenAPI spec](https://zernio.com/openapi.yaml), which is the contract that decides what you can actually connect. Some SDK READMEs lag a platform behind; the enum is the contract.
+To connect an ad account, use one of these `platform` values in the body of `POST /connections`.
+
+`metaads`, `googleads`, `tiktokads`, `linkedinads`, `pinterestads`, `xads`, [`openaiads`](https://docs.zernio.com/platforms/openai-ads?ref=github-org-readme), `redditads`, `microsoftads`, `amazonads`, `tradedeskdsp`, `snapchatads`.
 
 ## What you can call
 
-One key, one base URL, 369 paths in the published spec. A sample of the surface:
+These paths are relative to `https://api.zernio.com/v2`. Send your API key as a bearer token. Check the [v2 spec](https://zernio.com/openapi-v2.json) for required fields and headers, including `Idempotency-Key` for posts, media uploads and messages.
 
-<!-- Recompute the path count with: curl -s https://zernio.com/openapi.yaml | grep -cE '^  /v1/'
-     It only ever grows, so a stale number understates rather than overstates. -->
-
-| Area | Endpoints | Does |
-|---|---|---|
-| **Publish** | `POST /v1/posts` · `/v1/posts/bulk-upload` · `/v1/posts/{postId}/retry` · `/v1/media/presign` | Schedule or publish now, per-platform overrides, retries, direct media upload |
-| **Queue** | `/v1/queue/slots` · `/v1/queue/next-slot` · `/v1/queue/preview` | Slot-based scheduling without picking timestamps by hand |
-| **Inbox** | `/v1/inbox/conversations` · `/v1/inbox/comments` · `/v1/inbox/mentions` · `/v1/inbox/reviews` | DMs, comments, mentions and reviews from every network in one shape |
-| **Analytics** | `/v1/analytics` · `/v1/analytics/best-time` · `/v1/analytics/content-decay` · `/v1/analytics/daily-metrics` | Post and account insights, demographics, best time to post |
-| **Ads** | `/v1/ads/campaigns` · `/v1/ads/creatives` · `/v1/ads/audiences` · `/v1/ads/insights` · `/v1/ads/lead-forms` | Campaigns, creatives, targeting, conversions and lead gen across 12 ad networks |
-| **WhatsApp** | `/v1/whatsapp/templates` · `/v1/whatsapp/flows` · `/v1/whatsapp/phone-numbers` · `/v1/whatsapp/calls` | Templates, Flows, number provisioning with KYC, calling, sandbox |
-| **CRM** | `/v1/contacts` · `/v1/broadcasts` · `/v1/sequences` · `/v1/comment-automations` | Contacts, custom fields, broadcasts, drip sequences, auto-replies |
-| **Plumbing** | `/v1/connect/{platform}` · `/v1/webhooks/settings` · `/v1/api-keys` · `/v1/usage` | Hosted OAuth, webhooks with delivery logs, keys, usage metering |
+| Area | Example operations |
+|---|---|
+| Publishing | `POST /posts` · `POST /media/uploads` |
+| Queue | `GET /profiles/{profileId}/queues` |
+| Inbox | `GET /conversations` · `POST /messages` · `GET /reviews` |
+| Analytics | `GET /metrics/posts` · `GET /metrics/accounts` |
+| Ads | `GET /ad-accounts` · `GET /ad-accounts/{adAccountId}/campaigns` |
+| WhatsApp | `GET /channels/whatsapp/{accountId}/templates` |
+| CRM | `GET /contacts` · `GET /automations?kind=sequence` |
+| Integration | `POST /connections` · `GET /webhooks` · `GET /usage` |
 
 > [!TIP]
-> Building multi-tenant? Start at the [multi-tenant guide](https://docs.zernio.com/multi-tenant?ref=github-org-readme). Prefer to generate your own client? The [spec](https://zernio.com/openapi.yaml) is public and complete.
+> Building multi-tenant? Start at the [multi-tenant guide](https://docs.zernio.com/multi-tenant?ref=github-org-readme). Prefer to generate your own client? The [spec](https://zernio.com/openapi-v2.json) is public and complete.
 
 ## SDKs
+
+For API v2, use the v2 clients in Node.js, Python, Go, Ruby, PHP or Java. The published Rust and .NET clients use v1. Use HTTP for v2 in those languages.
 
 <!-- Curation rule: one row per officially maintained client library. Do not add a row until the
      package is published and the install command in it actually works. -->
@@ -128,7 +126,7 @@ One key, one base URL, 369 paths in the published spec. A sample of the surface:
 | [PHP](https://github.com/zernio-dev/zernio-php) | `composer require zernio-dev/zernio-php` | [![Packagist](https://img.shields.io/packagist/v/zernio-dev/zernio-php?label=&color=EB3514)](https://packagist.org/packages/zernio-dev/zernio-php) |
 | [Rust](https://github.com/zernio-dev/zernio-rust) | `cargo add zernio` | [![crates.io](https://img.shields.io/crates/v/zernio?label=&color=EB3514)](https://crates.io/crates/zernio) |
 | [.NET](https://github.com/zernio-dev/zernio-dotnet) | `dotnet add package Zernio` | [![NuGet](https://img.shields.io/nuget/v/Zernio?label=&color=EB3514)](https://www.nuget.org/packages/Zernio) |
-| [Java](https://github.com/zernio-dev/zernio-java) | build from source, see the repo README | not on Maven Central yet |
+| [Java](https://github.com/zernio-dev/zernio-java) | see the repo README | JitPack and Maven Central |
 | [CLI](https://github.com/zernio-dev/zernio-cli) | `npm install -g @zernio/cli` | [![npm](https://img.shields.io/npm/v/%40zernio%2Fcli?label=&color=EB3514)](https://www.npmjs.com/package/@zernio/cli) |
 
 <details>
@@ -136,21 +134,17 @@ One key, one base URL, 369 paths in the published spec. A sample of the surface:
 
 <br>
 
+Install the SDK with `pip install zernio-sdk` and [set your API key](#start).
+
 ```python
 from zernio import Zernio
 
 # Reads ZERNIO_API_KEY from environment (or pass explicitly)
 client = Zernio()
 
-post = client.posts.create(
-    content="Hello world from Zernio!",
-    platforms=[
-        {"platform": "twitter", "accountId": "acc_xxx"},
-        {"platform": "linkedin", "accountId": "acc_yyy"},
-        {"platform": "instagram", "accountId": "acc_zzz"},
-    ],
-    publish_now=True,
-)
+page = client.v2.accounts.list_accounts(query={"limit": 20})
+for account in page["data"]:
+    print(account["platform"], account["id"])
 ```
 
 </details>
@@ -159,11 +153,11 @@ post = client.posts.create(
 
 | Repo | What it is |
 |---|---|
-| [zernio-claude-plugin](https://github.com/zernio-dev/zernio-claude-plugin) | Claude Code plugin bundling the hosted MCP server at `https://mcp.zernio.com/mcp`. `/plugin marketplace add zernio-dev/zernio-claude-plugin`. [MCP docs](https://docs.zernio.com/mcp?ref=github-org-readme) |
+| [zernio-claude-plugin](https://github.com/zernio-dev/zernio-claude-plugin) | Claude Code plugin bundling the hosted MCP server at `https://mcp.zernio.com/v2/mcp`. `/plugin marketplace add zernio-dev/zernio-claude-plugin`. [MCP docs](https://docs.zernio.com/mcp?ref=github-org-readme) |
 | [zernio-cli](https://github.com/zernio-dev/zernio-cli) | Posts, inbox, broadcasts and automations from the terminal. JSON output by default, so it pipes into `jq` and into agents. [CLI docs](https://docs.zernio.com/cli?ref=github-org-readme) |
 | [chat-sdk-adapter](https://github.com/zernio-dev/chat-sdk-adapter) | Official adapter for [Chat SDK](https://chat-sdk.dev/adapters/vendor-official/zernio), listed by the Chat SDK project. `npm install @zernio/chat-sdk-adapter` |
 | [n8n-nodes-zernio](https://github.com/zernio-dev/n8n-nodes-zernio) | Community node for n8n. [![npm](https://img.shields.io/npm/v/n8n-nodes-zernio?label=&color=EB3514)](https://www.npmjs.com/package/n8n-nodes-zernio) |
-| [cursor-plugin](https://github.com/zernio-dev/cursor-plugin) | The same MCP server, wired into Cursor |
+| [cursor-plugin](https://github.com/zernio-dev/cursor-plugin) | Cursor integration with the legacy MCP endpoint |
 
 ## Apps built on the API
 
@@ -202,9 +196,7 @@ Anything not listed on this page is an experiment, a fork or an archive.
 
 1. [Create an account](https://zernio.com/signup?ref=github-org-readme) and generate a key in the dashboard.
 2. `export ZERNIO_API_KEY=sk_...`
-3. Paste either snippet above.
-
-The first two connected accounts are free, so step 3 works before you ever see a bill.
+3. Run either SDK example above to list accounts.
 
 [Pricing](https://docs.zernio.com/pricing?ref=github-org-readme) ·
 [Changelog](https://docs.zernio.com/changelog?ref=github-org-readme) ·
@@ -221,7 +213,3 @@ Bugs and feature requests go in the issue tracker of the relevant repo above.
 [<kbd> <br> Read the docs ➜ <br> </kbd>](https://docs.zernio.com/?ref=github-org-readme)
 
 </div>
-
-<!-- Counts in the header follow libs/platform-config.ts in the main repo: SOCIAL_PLATFORM_COUNT (11), the 7 COMMUNICATION_PLATFORM_IDS
-     and AD_PLATFORM_COUNT (12, OPEN_ADS_PLATFORM_IDS). The platform table follows the /v1/connect/{platform}
-     enum, which is the contract that decides what can actually be connected. -->
